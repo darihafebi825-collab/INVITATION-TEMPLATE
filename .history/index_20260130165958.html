@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Wedding Card</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #FFF9F0 0%, #F5EFE7 100%);
+            font-family: 'Georgia', serif;
+            padding: 20px;
+        }
+
+        .container {
+            position: relative;
+        }
+
+        .instruction {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            color: #8B9D83;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .book {
+            width: 600px;
+            height: 800px;
+            position: relative;
+            perspective: 2000px;
+        }
+
+        .page {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            background: #FFF9F0;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .cover {
+            transform-origin: left;
+            transition: transform 0.6s ease;
+            cursor: grab;
+            z-index: 2;
+            background: linear-gradient(135deg, #FFF9F0, #F5EFE7);
+            border: 3px solid #8B9D83;
+        }
+
+        .cover:active {
+            cursor: grabbing;
+        }
+
+        .cover.open {
+            transform: rotateY(-170deg);
+        }
+
+        .cover-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            background: 
+                repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(139,157,131,0.03) 10px, rgba(139,157,131,0.03) 20px),
+                #FFF9F0;
+        }
+
+        .cover-title {
+            font-size: 3.5rem;
+            color: #5F7153;
+            letter-spacing: 8px;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .cover-decoration {
+            font-size: 4rem;
+            color: #D4AF37;
+            margin: 20px 0;
+            animation: spin 10s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .cover-subtitle {
+            font-size: 1rem;
+            color: #8B9D83;
+            letter-spacing: 3px;
+        }
+
+        .inside {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(139,157,131,0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(212,175,55,0.05) 0%, transparent 50%),
+                #FFF9F0;
+        }
+
+        .flower {
+            position: absolute;
+            font-size: 2.5rem;
+            opacity: 0.3;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(10deg); }
+        }
+
+        .flower1 { top: 10%; left: 10%; animation-delay: 0s; }
+        .flower2 { top: 20%; right: 10%; animation-delay: 1s; }
+        .flower3 { bottom: 15%; left: 8%; animation-delay: 2s; }
+        .flower4 { bottom: 10%; right: 12%; animation-delay: 1.5s; }
+
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #D4AF37;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #D4AF37;
+            animation: sparkle 2s infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        .s1 { top: 15%; left: 25%; animation-delay: 0s; }
+        .s2 { top: 30%; right: 20%; animation-delay: 0.5s; }
+        .s3 { bottom: 25%; left: 30%; animation-delay: 1s; }
+        .s4 { bottom: 40%; right: 25%; animation-delay: 1.5s; }
+        .s5 { top: 50%; left: 15%; animation-delay: 0.8s; }
+        .s6 { top: 60%; right: 18%; animation-delay: 1.2s; }
+
+        .wedding-title {
+            font-size: 3rem;
+            color: #5F7153;
+            letter-spacing: 6px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(212,175,55,0.3);
+        }
+
+        .divider {
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #D4AF37, transparent);
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .divider::before {
+            content: '✦';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            color: #D4AF37;
+            font-size: 1.5rem;
+            background: #FFF9F0;
+            padding: 0 10px;
+        }
+
+        .names {
+            font-size: 2.5rem;
+            color: #3A3A3A;
+            margin: 25px 0;
+            text-align: center;
+        }
+
+        .ampersand {
+            font-style: italic;
+            color: #8B9D83;
+            font-size: 2.8rem;
+            display: block;
+            margin: 10px 0;
+        }
+
+        .editable {
+            cursor: pointer;
+            padding: 8px 15px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            position: relative;
+            display: inline-block;
+        }
+
+        .editable:hover {
+            background: rgba(139,157,131,0.15);
+            transform: scale(1.05);
+        }
+
+        .editable:hover::after {
+            content: '✎';
+            position: absolute;
+            right: -25px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.9rem;
+            color: #D4AF37;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: #5F7153;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin: 25px 0;
+        }
+
+        .message {
+            font-size: 1.05rem;
+            color: #3A3A3A;
+            line-height: 1.9;
+            max-width: 380px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .corner-decoration {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border: 2px solid #8B9D83;
+            opacity: 0.4;
+        }
+
+        .corner-tl {
+            top: 30px;
+            left: 30px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner-br {
+            bottom: 30px;
+            right: 30px;
+            border-left: none;
+            border-top: none;
+        }
+
+        /* Share button */
+        .share-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 15px 30px;
+            background: #8B9D83;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(139,157,131,0.4);
+            transition: all 0.3s ease;
+            font-family: Georgia, serif;
+            letter-spacing: 1px;
+            z-index: 100;
+        }
+
+        .share-btn:hover {
+            background: #5F7153;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(95,113,83,0.5);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            max-width: 450px;
+            width: 90%;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            color: #5F7153;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            border: 2px solid #8B9D83;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-family: Georgia, serif;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: #D4AF37;
+            box-shadow: 0 0 10px rgba(212,175,55,0.3);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-save {
+            background: #8B9D83;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #5F7153;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(95,113,83,0.3);
+        }
+
+        .btn-cancel {
+            background: #ddd;
+            color: #3A3A3A;
+        }
+
+        .btn-cancel:hover {
+            background: #ccc;
+        }
+
+        /* Share Modal */
+        .share-link-box {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            word-break: break-all;
+            font-size: 0.9rem;
+            color: #3A3A3A;
+            border: 2px dashed #8B9D83;
+        }
+
+        .copy-btn {
+            width: 100%;
+            padding: 12px;
+            background: #D4AF37;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .copy-btn:hover {
+            background: #b8941f;
+            transform: translateY(-2px);
+        }
+
+        .copy-btn.copied {
+            background: #5F7153;
+        }
+
+        @media (max-width: 650px) {
+            .book {
+                width: 90vw;
+                max-width: 450px;
+                height: 650px;
+            }
+
+            .cover-title {
+                font-size: 2.5rem;
+            }
+
+            .wedding-title {
+                font-size: 2rem;
+            }
+
+            .names {
+                font-size: 1.8rem;
+            }
+
+            .message {
+                font-size: 0.95rem;
+            }
+
+            .share-btn {
+                bottom: 20px;
+                right: 20px;
+                padding: 12px 24px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="instruction">👆 Drag the cover to open →</div>
+        <div class="book">
+            <!-- Inside page -->
+            <div class="page inside">
+                <div class="corner-decoration corner-tl"></div>
+                <div class="corner-decoration corner-br"></div>
+
+                <div class="flower flower1">🌸</div>
+                <div class="flower flower2">🌺</div>
+                <div class="flower flower3">🌿</div>
+                <div class="flower flower4">🍃</div>
+
+                <div class="sparkle s1"></div>
+                <div class="sparkle s2"></div>
+                <div class="sparkle s3"></div>
+                <div class="sparkle s4"></div>
+                <div class="sparkle s5"></div>
+                <div class="sparkle s6"></div>
+
+                <h1 class="wedding-title">WEDDING</h1>
+                
+                <div class="divider"></div>
+                
+                <div class="names">
+                    <span class="editable" data-field="bride" id="brideName">Emily</span>
+                    <span class="ampersand">&</span>
+                    <span class="editable" data-field="groom" id="groomName">Michael</span>
+                </div>
+                
+                <p class="subtitle editable" data-field="subtitle" id="subtitleText">Together Forever</p>
+                
+                <p class="message editable" data-field="message" id="messageText">
+                    Wishing you a lifetime of love, laughter, and endless happiness 
+                    as you begin this beautiful journey together.
+                </p>
+            </div>
+
+            <!-- Cover page -->
+            <div class="page cover" id="cover">
+                <div class="cover-content">
+                    <h1 class="cover-title"></h1>
+                    <div class="cover-decoration">✦</div>
+                    <p class="cover-subtitle">DRAG TO OPEN</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="share-btn" id="shareBtn">📤 Share Card</button>
+
+    <!-- Edit Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-box">
+            <h2 class="modal-title" id="modalTitle">Edit Text</h2>
+            <input type="text" class="modal-input" id="modalInput" placeholder="Enter text...">
+            <div class="modal-buttons">
+                <button class="btn btn-save" id="saveBtn">Save</button>
+                <button class="btn btn-cancel" id="cancelBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div class="modal" id="shareModal">
+        <div class="modal-box">
+            <h2 class="modal-title">Share Your Wedding Card</h2>
+            <p style="text-align: center; color: #666; margin-bottom: 15px;">
+                Copy this link to share your customized card:
+            </p>
+            <div class="share-link-box" id="shareLink"></div>
+            <button class="copy-btn" id="copyBtn">Copy Link</button>
+            <div style="margin-top: 20px; text-align: center;">
+                <button class="btn btn-cancel" id="closeShareBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get URL parameters
+        function getUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                bride: params.get('bride'),
+                groom: params.get('groom'),
+                subtitle: params.get('subtitle'),
+                message: params.get('message')
+            };
+        }
+
+        // Set initial values from URL
+        function loadFromUrl() {
+            const params = getUrlParams();
+            
+            if (params.bride) {
+                document.getElementById('brideName').textContent = decodeURIComponent(params.bride);
+            }
+            if (params.groom) {
+                document.getElementById('groomName').textContent = decodeURIComponent(params.groom);
+            }
+            if (params.subtitle) {
+                document.getElementById('subtitleText').textContent = decodeURIComponent(params.subtitle);
+            }
+            if (params.message) {
+                document.getElementById('messageText').textContent = decodeURIComponent(params.message);
+            }
+        }
+
+        // Generate shareable URL
+        function generateShareUrl() {
+            const bride = encodeURIComponent(document.getElementById('brideName').textContent.trim());
+            const groom = encodeURIComponent(document.getElementById('groomName').textContent.trim());
+            const subtitle = encodeURIComponent(document.getElementById('subtitleText').textContent.trim());
+            const message = encodeURIComponent(document.getElementById('messageText').textContent.trim());
+            
+            const baseUrl = window.location.origin + window.location.pathname;
+            return `${baseUrl}?bride=${bride}&groom=${groom}&subtitle=${subtitle}&message=${message}`;
+        }
+
+        // Update URL without reload
+        function updateUrl() {
+            const url = generateShareUrl();
+            window.history.replaceState({}, '', url);
+        }
+
+        // Load content on page load
+        window.addEventListener('load', loadFromUrl);
+
+        // Drag to open functionality
+        const cover = document.getElementById('cover');
+        let isDragging = false;
+        let startX = 0;
+
+        cover.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            startX = e.clientX;
+            cover.style.transition = 'none';
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            
+            const diff = e.clientX - startX;
+            let rotation = Math.min(0, Math.max(-170, diff * 0.3));
+            cover.style.transform = `rotateY(${rotation}deg)`;
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (!isDragging) return;
+            isDragging = false;
+            cover.style.transition = 'transform 0.6s ease';
+            
+            const currentTransform = cover.style.transform;
+            const rotation = parseFloat(currentTransform.match(/-?\d+/)[0]);
+            
+            if (rotation < -85) {
+                cover.classList.add('open');
+            } else {
+                cover.classList.remove('open');
+                cover.style.transform = '';
+            }
+        });
+
+        // Touch events for mobile
+        cover.addEventListener('touchstart', (e) => {
+            isDragging = true;
+            startX = e.touches[0].clientX;
+            cover.style.transition = 'none';
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            
+            const diff = e.touches[0].clientX - startX;
+            let rotation = Math.min(0, Math.max(-170, diff * 0.3));
+            cover.style.transform = `rotateY(${rotation}deg)`;
+        });
+
+        document.addEventListener('touchend', () => {
+            if (!isDragging) return;
+            isDragging = false;
+            cover.style.transition = 'transform 0.6s ease';
+            
+            const currentTransform = cover.style.transform;
+            const rotation = currentTransform ? parseFloat(currentTransform.match(/-?\d+/)[0]) : 0;
+            
+            if (rotation < -85) {
+                cover.classList.add('open');
+            } else {
+                cover.classList.remove('open');
+                cover.style.transform = '';
+            }
+        });
+
+        // Edit functionality
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalInput = document.getElementById('modalInput');
+        const saveBtn = document.getElementById('saveBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        let currentElement = null;
+
+        const titles = {
+            bride: "Edit Bride's Name",
+            groom: "Edit Groom's Name",
+            subtitle: "Edit Subtitle",
+            message: "Edit Message"
+        };
+
+        document.querySelectorAll('.editable').forEach(el => {
+            el.addEventListener('click', function(e) {
+                e.stopPropagation();
+                currentElement = this;
+                const field = this.dataset.field;
+                
+                modalTitle.textContent = titles[field] || "Edit Text";
+                modalInput.value = this.textContent.trim();
+                modal.classList.add('show');
+                modalInput.focus();
+                modalInput.select();
+            });
+        });
+
+        saveBtn.addEventListener('click', () => {
+            if (currentElement && modalInput.value.trim()) {
+                currentElement.textContent = modalInput.value.trim();
+                updateUrl(); // Update URL when content changes
+            }
+            modal.classList.remove('show');
+        });
+
+        cancelBtn.addEventListener('click', () => {
+            modal.classList.remove('show');
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('show');
+            }
+        });
+
+        modalInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                saveBtn.click();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('show')) {
+                modal.classList.remove('show');
+            }
+        });
+
+        // Share functionality
+        const shareBtn = document.getElementById('shareBtn');
+        const shareModal = document.getElementById('shareModal');
+        const shareLink = document.getElementById('shareLink');
+        const copyBtn = document.getElementById('copyBtn');
+        const closeShareBtn = document.getElementById('closeShareBtn');
+
+        shareBtn.addEventListener('click', () => {
+            const url = generateShareUrl();
+            shareLink.textContent = url;
+            shareModal.classList.add('show');
+        });
+
+        copyBtn.addEventListener('click', async () => {
+            const url = shareLink.textContent;
+            
+            try {
+                await navigator.clipboard.writeText(url);
+                copyBtn.textContent = '✓ Copied!';
+                copyBtn.classList.add('copied');
+                
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copy Link';
+                    copyBtn.classList.remove('copied');
+                }, 2000);
+            } catch (err) {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = url;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                copyBtn.textContent = '✓ Copied!';
+                copyBtn.classList.add('copied');
+                
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copy Link';
+                    copyBtn.classList.remove('copied');
+                }, 2000);
+            }
+        });
+
+        closeShareBtn.addEventListener('click', () => {
+            shareModal.classList.remove('show');
+        });
+
+        shareModal.addEventListener('click', (e) => {
+            if (e.target === shareModal) {
+                shareModal.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
